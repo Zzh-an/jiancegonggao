@@ -22,7 +22,7 @@ monitors:
 
   # 教务处通知公告
   - name: "教务处通知"
-    url: "https://jwc.njfu.edu.cn/jxyj/tzgg/index.html"
+    url: "https://jwc.njfu.edu.cn/sy/tzgg/index.html"
     type: "js_data"
     interval_minutes: 360
 
