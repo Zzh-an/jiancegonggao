@@ -1,0 +1,32 @@
+# 通知公告监测配置文件
+# 南京林业大学相关网站
+
+monitors:
+  # 研究生院 - 培养工作通知公告
+  - name: "研究生院-培养工作通知"
+    url: "https://gsnfu.njfu.edu.cn/pygz/tzgg/index.html"
+    type: "js_data"
+    interval_minutes: 360
+
+  # 研究生院 - 学位工作通知公告
+  - name: "研究生院-学位工作通知"
+    url: "https://gsnfu.njfu.edu.cn/xwgz/tzgg/index.html"
+    type: "js_data"
+    interval_minutes: 360
+
+  # 机械电子工程学院通知公告
+  - name: "机电学院通知"
+    url: "https://jidian.njfu.edu.cn/tzgg/index.html"
+    type: "js_data"
+    interval_minutes: 360
+
+  # 教务处通知公告
+  - name: "教务处通知"
+    url: "https://jwc.njfu.edu.cn/jxyj/tzgg/index.html"
+    type: "js_data"
+    interval_minutes: 360
+
+# 推送设置
+notify:
+  method: "wechat"
+  at_times: ["09:00", "12:00", "18:00"]
