@@ -54,14 +54,12 @@ def main():
         
         try:
             new_notices = monitor.check_new_notices()
-            
+
             if new_notices and notifier:
                 notifier.send_notice_alert(monitor.name, new_notices)
             elif new_notices:
                 logger.info(f"[{monitor.name}] 发现 {len(new_notices)} 条新通知（无 Webhook，跳过推送）")
-            
-            stats = monitor.get_stats()
-            logger.info(f"监测结果: {stats}")
+
             
         except Exception as e:
             logger.error(f"检查 {cfg.get('name')} 时出错: {e}")
