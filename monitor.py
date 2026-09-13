@@ -1,5 +1,6 @@
 """
 通知公告监测核心模块
+状态文件通过 GitHub Actions cache 持久化
 """
 
 import requests
@@ -7,12 +8,14 @@ import re
 import json
 import os
 import logging
-from datetime import datetime
-from typing import List, Dict, Optional
 import hashlib
+from typing import List, Dict, Optional
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# 状态文件目录：GitHub Actions 会缓存这个目录
+CACHE_DIR = os.environ.get("STATE_CACHE_DIR", os.path.dirname(os.path.abspath(__file__)))
 
 
 class NoticeMonitor:
@@ -22,9 +25,8 @@ class NoticeMonitor:
         self.name = config.get("name", "未命名监测")
         self.url = config.get("url", "")
 
-        # 用 URL 的 hash 生成状态文件路径（与程序运行位置无关）
         url_hash = hashlib.md5(self.url.encode()).hexdigest()[:8]
-        self.state_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), f".state_{url_hash}.json")
+        self.state_file = os.path.join(CACHE_DIR, f".state_{url_hash}.json")
 
         self.seen_items = self._load_state()
 
@@ -88,7 +90,12 @@ class NoticeMonitor:
         try:
             if os.path.exists(self.state_file):
                 with open(self.state_file, 'r', encoding='utf-8') as f:
-                    return set(json.load(f).get('seen_urls', []))
+                    data = json.load(f)
+                    loaded = set(data.get('seen_urls', []))
+                    logger.info(f"[{self.name}] 加载状态: {len(loaded)} 条已记录")
+                    return loaded
+            else:
+                logger.info(f"[{self.name}] 状态文件不存在，首次运行")
         except Exception as e:
             logger.warning(f"[{self.name}] 加载状态失败: {e}")
         return set()
@@ -97,5 +104,6 @@ class NoticeMonitor:
         try:
             with open(self.state_file, 'w', encoding='utf-8') as f:
                 json.dump({'seen_urls': list(self.seen_items)}, f, ensure_ascii=False)
+            logger.info(f"[{self.name}] 状态已保存: {len(self.seen_items)} 条")
         except Exception as e:
             logger.warning(f"[{self.name}] 保存状态失败: {e}")

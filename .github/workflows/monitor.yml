@@ -4,22 +4,24 @@ on:
   schedule:
     # UTC 0,4,8,12,14 → 北京时间 08:00、12:00、16:00、20:00、22:00
     - cron: '0 0,4,8,12,14 * * *'
-  workflow_dispatch:  # 支持手动触发
+  workflow_dispatch:
 
 jobs:
   monitor:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: master
-          fetch-depth: 0
 
-      - name: Fetch state branch
-        run: |
-          git fetch origin state
-          git checkout state -- .state_*.json 2>/dev/null || true
-          git checkout master
+      - name: Restore state cache
+        uses: actions/cache@v4
+        with:
+          path: .state
+          key: monitor-state-${{ github.run_id }}
+          restore-keys: |
+            monitor-state-
+
+      - name: Create state dir
+        run: mkdir -p .state
 
       - uses: actions/setup-python@v5
         with:
@@ -30,13 +32,15 @@ jobs:
       - name: Run monitor
         env:
           WECHAT_WEBHOOK: ${{ secrets.WECHAT_WEBHOOK }}
+          STATE_CACHE_DIR: ${{ github.workspace }}/.state
         run: python main.py
 
-      - name: Commit updated state
-        run: |
-          git config --local user.email "actions@github.com"
-          git config --local user.name "GitHub Actions"
-          git checkout -b state || true
-          git add .state_*.json
-          git diff --cached --quiet || git commit -m "Update monitoring state [ci skip]"
-          git push origin state --force
+      - name: Show state files
+        run: ls -la .state/ || true
+
+      - name: Save state cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: monitor-state-${{ github.run_id }}
