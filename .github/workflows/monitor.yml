@@ -11,6 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Fetch state branch
+        run: |
+          git fetch origin state
+          git checkout state -- .state_*.json 2>/dev/null || true
+          git checkout master
 
       - uses: actions/setup-python@v5
         with:
@@ -27,6 +36,7 @@ jobs:
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
+          git checkout -b state || true
           git add .state_*.json
           git diff --cached --quiet || git commit -m "Update monitoring state [ci skip]"
-          git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Zzh-an/jiancegonggao.git
+          git push origin state --force
