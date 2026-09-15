@@ -24,8 +24,7 @@ class WeChatNotifier:
             title = notice.get("title", "无标题")
             url = notice.get("url", "#")
             time_str = notice.get("time", "")
-            # 企业微信 Markdown 用 <a> 标签实现超链接
-            lines.append(f'{i}. <a href="{url}">{title}</a>')
+            lines.append(f"{i}. [{title}]({url})")
             if time_str:
                 lines.append(f"   🕐 {time_str}")
             lines.append("")
