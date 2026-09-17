@@ -25,6 +25,12 @@ monitors:
     url: "https://jwc.njfu.edu.cn/sy/tzgg/index.html"
     type: "js_data"
     interval_minutes: 360
+  
+   # 教务处通知公告
+  - name: "学校官网通知"
+    url: "https://www.njfu.edu.cn/tzgg/index.html"
+    type: "js_data"
+    interval_minutes: 360
 
 # 推送设置
 notify:
