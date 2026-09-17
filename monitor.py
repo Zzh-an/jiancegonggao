@@ -10,6 +10,7 @@ import os
 import logging
 import hashlib
 from typing import List, Dict, Optional
+from urllib.parse import urljoin
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -57,6 +58,9 @@ class NoticeMonitor:
                 if isinstance(data, list) and len(data) > 0:
                     for item in data[0].get("infolist", []):
                         url = item.get("url", "")
+                        # 相对路径补全为完整 URL（部分是 /bcms/... 形式的相对链接）
+                        if url.startswith("/"):
+                            url = urljoin(self.url, url)
                         notices.append({
                             "id": url,
                             "title": item.get("title", ""),

@@ -2,6 +2,12 @@
 # 南京林业大学相关网站
 
 monitors:
+  # 学校官网 - 通知公告（详情页需登录统一身份认证）
+  - name: "学校官网-通知公告"
+    url: "https://www.njfu.edu.cn/tzgg/"
+    type: "js_data"
+    interval_minutes: 360
+
   # 研究生院 - 培养工作通知公告
   - name: "研究生院-培养工作通知"
     url: "https://gsnfu.njfu.edu.cn/pygz/tzgg/index.html"
